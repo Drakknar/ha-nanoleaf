@@ -17,7 +17,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nanoleaf.const import DOMAIN
-from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, ButtonService
 from homeassistant.const import ATTR_ENTITY_ID, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -31,7 +31,7 @@ ENTITY_ID = "button.nanoleaf_identify"
 async def _press(hass: HomeAssistant) -> None:
     await hass.services.async_call(
         BUTTON_DOMAIN,
-        SERVICE_PRESS,
+        ButtonService.PRESS,
         {ATTR_ENTITY_ID: ENTITY_ID},
         blocking=True,
     )

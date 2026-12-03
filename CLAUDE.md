@@ -4,7 +4,7 @@ Home Assistant core's `nanoleaf` integration, run as a custom integration with t
 
 ## Base
 
-- `custom_components/nanoleaf/` and `tests/`: home-assistant/core `2026.11.0` (74cf5a49c63ed8d4d87717844bf14f79c28c9cea, 2026-11-04). The last Nanoleaf change in it is the connectivity metadata in `manifest.json` (#189910, 2026-11-02, after `2026.11.0b1`), which the fork has; the one before is "Remove deprecated device trigger from nanoleaf" (#188656).
+- `custom_components/nanoleaf/` and `tests/`: home-assistant/core `2026.12.0` (7574142344f54a1d052918c7ecb7c5172f2a7dcb, 2026-12-02). The last Nanoleaf changes in it are "Use TargetKey for the target keys in the data of action calls in tests" (#193090), "Use the button action enums in tests" (#192219) and "Don't change the Nanoleaf host on discovery without IPv4 address" (#190118); the one before is the connectivity metadata in `manifest.json` (#189910).
 - `aionanoleaf2>=1.2.1`: at least the version core pins (hassfest rejects an exact pin of a package core depends on).
 
 To compare with a newer core: `git diff <base> <tag> -- homeassistant/components/nanoleaf tests/components/nanoleaf` in a core clone, then port it here.
@@ -28,12 +28,13 @@ Keep each of these when porting core changes.
 - **Tests:**
   - Core's tests import `custom_components.nanoleaf` instead of `homeassistant.components.nanoleaf`. Their `pytest_homeassistant.common` imports are unchanged: core 2026.11.0's tests use the same module (core's harness package, not `pytest-homeassistant-custom-component`, which stops at 2026.10).
   - `tests/test_light.py` expects `set_state` instead of `turn_on` in the error tests.
+  - `tests/test_button.py` keeps `ATTR_ENTITY_ID` where core 2026.12 uses `TargetKey.ENTITY_ID`: `TargetKey` is new in 2026.12, and the tests also run on the minimum, 2026.11.0. `ATTR_ENTITY_ID` isn't deprecated in 2026.12.0.
   - Fork-only tests: `tests/test_screen_mirror.py`, `tests/test_light_state.py`.
 
 ## Running the tests
 
 ```bash
-uv venv -p '>=3.14.2,<3.15' .venv   # Home Assistant 2026.11's requires-python is >=3.14.2
+uv venv -p '>=3.14.2,<3.15' .venv   # Home Assistant 2026.11's and 2026.12's requires-python is >=3.14.2
 uv pip install -p .venv "homeassistant==<version>" "pytest-homeassistant==<version>"
 # then the integration's requirements, within that release's own pins:
 uv pip install -p .venv -c "$(.venv/bin/python -c 'import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec("homeassistant").origin).parent / "package_constraints.txt")')" "aionanoleaf2==1.2.1"
@@ -48,6 +49,7 @@ The minimum is the `hacs.json` version (2026.11.0); CI runs it (`.github/workflo
 - The harness enables custom integrations by default and uses Home Assistant's snapshot serializer; its bundled test components live inside `pytest_homeassistant`, so nothing shadows this repository's `custom_components`.
 - On Windows the root `conftest.py` disables `pytest_socket`, and the venv needs stub `fcntl.py`/`resource.py` modules in site-packages.
 - History: up to 2.2.0 the fork kept shims for 2026.10 and ran on `pytest-homeassistant-custom-component` (170 passed on 0.13.371/0.13.375, Linux).
+- 2.3.1 (core 2026.12.0 port): 176 passed on Home Assistant 2026.12.0 and on 2026.11.0, both with aionanoleaf2 1.2.1 (Linux, 2026-12-03).
 
 ## Device facts
 
