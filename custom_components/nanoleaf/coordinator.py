@@ -4,12 +4,23 @@ from datetime import timedelta
 import logging
 from typing import override
 
-from aionanoleaf2 import AuthError, Nanoleaf, NanoleafError, NoAuthToken
+from aionanoleaf2 import (
+    AuthError,
+    Nanoleaf,
+    NanoleafConnectionError,
+    NanoleafError,
+    NanoleafTimeoutError,
+    NoAuthToken,
+)
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
 from .const import DOMAIN
 from .screen_mirror import SCREEN_MIRROR_MODELS, ScreenMirror
@@ -47,6 +58,13 @@ class NanoleafCoordinator(DataUpdateCoordinator[None]):
         except (AuthError, NoAuthToken) as err:
             raise ConfigEntryAuthFailed(
                 translation_domain=DOMAIN, translation_key="invalid_token"
+            ) from err
+        except (NanoleafConnectionError, NanoleafTimeoutError) as err:
+            # No answer (unplugged or switched off): logged at info level. A
+            # device that answers with an HTTP error raises plain Unavailable
+            # and stays an error.
+            raise UpdateFailedUnreachable(
+                translation_domain=DOMAIN, translation_key="cannot_connect"
             ) from err
         except NanoleafError as err:
             raise UpdateFailed(

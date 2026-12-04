@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import timedelta
+import logging
 from unittest.mock import AsyncMock, MagicMock
 
 from aionanoleaf2 import (
@@ -132,6 +133,47 @@ async def test_update_failure_makes_entities_unavailable_and_recovers(
     assert hass.states.get("light.nanoleaf").state == STATE_UNAVAILABLE
     assert mock_config_entry.state is ConfigEntryState.LOADED
     assert not get_reauth_flows(hass, mock_config_entry)
+
+
+@pytest.mark.parametrize(
+    ("error", "level"),
+    [
+        pytest.param(Unavailable("HTTP 500"), logging.ERROR, id="http_error"),
+        pytest.param(NanoleafConnectionError("conn"), logging.INFO, id="connection"),
+        pytest.param(NanoleafTimeoutError("timeout"), logging.INFO, id="timeout"),
+        pytest.param(InvalidResponseError("response"), logging.ERROR, id="response"),
+        pytest.param(NanoleafError("generic"), logging.ERROR, id="generic"),
+    ],
+)
+async def test_unreachable_device_logged_at_info(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_nanoleaf: AsyncMock,
+    mock_config_entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+    error: NanoleafError,
+    level: int,
+) -> None:
+    """Test an unreachable device is logged at info level, other errors as errors.
+
+    Fork-only: core raises UpdateFailed for every library error.
+    """
+    await setup_integration(hass, mock_config_entry)
+    caplog.clear()
+
+    mock_nanoleaf.get_info.side_effect = error
+    freezer.tick(POLL_INTERVAL)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    records = [
+        r
+        for r in caplog.records
+        if r.name == "custom_components.nanoleaf.coordinator"
+        and r.levelno >= logging.INFO
+    ]
+    assert [r.levelno for r in records] == [level]
+    assert hass.states.get("light.nanoleaf").state == STATE_UNAVAILABLE
 
     mock_nanoleaf.get_info.side_effect = None
     freezer.tick(POLL_INTERVAL)
