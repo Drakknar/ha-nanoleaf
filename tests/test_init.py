@@ -138,7 +138,7 @@ async def test_update_failure_makes_entities_unavailable_and_recovers(
 @pytest.mark.parametrize(
     ("error", "level"),
     [
-        pytest.param(Unavailable("unavailable"), logging.INFO, id="unavailable"),
+        pytest.param(Unavailable("HTTP 500"), logging.ERROR, id="http_error"),
         pytest.param(NanoleafConnectionError("conn"), logging.INFO, id="connection"),
         pytest.param(NanoleafTimeoutError("timeout"), logging.INFO, id="timeout"),
         pytest.param(InvalidResponseError("response"), logging.ERROR, id="response"),
