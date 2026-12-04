@@ -53,7 +53,7 @@
       "st": "inanoleaf:nl81"
     }
   ],
-  "version": "2.3.0",
+  "version": "2.3.1",
   "zeroconf": [
     "_nanoleafms._tcp.local.",
     "_nanoleafapi._tcp.local."
