@@ -27,6 +27,8 @@ Not supported: Sync+ (mirroring onto other Nanoleaf devices), because it isn't p
 - **Color, color temperature, brightness and power go in one request**, so the light doesn't show an in-between color.
 - **Brightness converts without drift.** 50 % stays 50 %, and the lowest Home Assistant brightness no longer sends 0.
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
 ### HACS
@@ -43,14 +45,20 @@ Copy `custom_components/nanoleaf` into your `config/custom_components/` folder a
 
 Setup is the same as for the built-in integration: Settings → Devices & services → Add integration → Nanoleaf.
 
+<!-- ha-marketplace:exclude-end -->
+
 ## Going back to the built-in integration
 
 Remove `custom_components/nanoleaf` (in HACS, or by deleting the folder) and restart. Your config entry and entities stay. The 4D select and switch entities then become unavailable and can be deleted.
+
+<!-- ha-marketplace:exclude-start -->
 
 ## Development
 
 - `pytest` runs Home Assistant core's Nanoleaf tests, adapted to the custom component, plus tests for this fork's additions (`tests/test_screen_mirror.py`, `tests/test_light_state.py`). It needs core's `pytest-homeassistant` for the Home Assistant version you target (see CLAUDE.md, "Running the tests").
 - `translations/en.json` is generated: edit `strings.json`, then run `python scripts/build_translations.py`.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## License
 
