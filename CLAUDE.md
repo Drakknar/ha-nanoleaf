@@ -19,6 +19,7 @@ Keep each of these when porting core changes.
   - Files: `screen_mirror.py`, `select.py` and `switch.py`, plus `coordinator.py` (`screen_mirror`, `supports_screen_mirror`, `async_refresh_screen_mirror`) and `__init__.py` (`Platform.SELECT`/`SWITCH`, the 15 s `SCREEN_MIRROR_INTERVAL`).
   - Entities: select "Screen mirror mode" (1D–4D; `None` while the effect isn't `*Emersion*`), switch "Music sync" and select "Music sync style" (pulse/fireworks).
   - Music Sync goes through `Nanoleaf._request`, because aionanoleaf2 has no public method for it. The manifest only sets a minimum (`aionanoleaf2>=1.2.1`), so a new library release can break this: the compatibility review checks each one.
+- **Unreachable device** (`coordinator.py`, HA 2026.12): aionanoleaf2's `Unavailable` (incl. connection and timeout errors) raises `UpdateFailedUnreachable`, so an unplugged device is logged at info level; other library errors stay `UpdateFailed` as in core. Fork-only test: `test_unreachable_device_logged_at_info` in `tests/test_init.py`. Drop this difference if core adopts it.
 - **Light fixes** (`light.py`):
   - turn-on sends power, brightness and color in one `set_state`;
   - a transition without brightness keeps the current level (core: 100 %);
@@ -44,7 +45,7 @@ On Windows the venv's programs are in `.venv\Scripts\` (`python.exe`, `pytest.ex
 
 Home Assistant's `package_constraints.txt` doesn't list aionanoleaf2, so the constraints only keep its dependencies from moving Home Assistant's own pins.
 
-The minimum is the `hacs.json` version (2026.11.0); CI runs it (`.github/workflows/checks.yml`) with the minimum aionanoleaf2, read from the manifest's `aionanoleaf2>=` requirement (the step fails if it can't be read). Since 2.3.0 there are no compatibility shims: the code matches core's API for that release.
+The minimum is the `hacs.json` version (2026.12.0, raised 2026-12-04 for `UpdateFailedUnreachable`); CI runs it (`.github/workflows/checks.yml`) with the minimum aionanoleaf2, read from the manifest's `aionanoleaf2>=` requirement (the step fails if it can't be read). Since 2.3.0 there are no compatibility shims: the code matches core's API for that release.
 
 - The harness enables custom integrations by default and uses Home Assistant's snapshot serializer; its bundled test components live inside `pytest_homeassistant`, so nothing shadows this repository's `custom_components`.
 - On Windows the root `conftest.py` disables `pytest_socket`, and the venv needs stub `fcntl.py`/`resource.py` modules in site-packages.

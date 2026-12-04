@@ -2,7 +2,7 @@
 
 A fork of [loebi-ch/nanoleaf](https://github.com/loebi-ch/nanoleaf), kept in line with Home Assistant's built-in [Nanoleaf integration](https://www.home-assistant.io/integrations/nanoleaf/) and extended with the Nanoleaf 4D Screen Mirroring settings that the built-in integration doesn't offer yet.
 
-The code is the built-in integration from Home Assistant `2026.11.0`, adapted to run on Home Assistant **2026.11 and later**. It uses the same domain (`nanoleaf`), so it replaces the built-in integration while installed and keeps your existing config entries and entities.
+The code is the built-in integration from Home Assistant `2026.12.0`, adapted to run on Home Assistant **2026.12 and later**. It uses the same domain (`nanoleaf`), so it replaces the built-in integration while installed and keeps your existing config entries and entities.
 
 ## What it adds
 
