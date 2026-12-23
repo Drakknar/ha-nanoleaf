@@ -49,7 +49,10 @@ jobs:
           # list there (aionanoleaf2 included) stays as requested.
           constraints=$("$VIRTUAL_ENV/bin/python" -c 'import importlib.util, pathlib; print(pathlib.Path(importlib.util.find_spec("homeassistant").origin).parent / "package_constraints.txt")')
           test -f "$constraints"
-          uv pip install -c "$constraints" "aionanoleaf2==$lib_min" "${reqs[@]}"
+          # The harness mocks habluetooth internals, so it needs the version this Home
+          # Assistant pins (habluetooth 10 dropped util.recover_adapter, December 2026).
+          uv pip install -c "$constraints" "pytest-homeassistant[bluetooth]==$ha" \
+            "aionanoleaf2==$lib_min" "${reqs[@]}"
 
       - name: pytest
         run: python -m pytest
